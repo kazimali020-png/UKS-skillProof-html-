@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UKS SkillProof — White-Label Skill Assessment</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #0ea5e9;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 14px; overflow-x: hidden; }
+    .container { max-width: 940px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); }
+    .header-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .brand-badge { width: 44px; height: 44px; border-radius: 10px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
+    h1 { font-size: 20px; color: var(--primary-dark); }
+    h2 { font-size: 17px; margin-bottom: 10px; color: var(--primary-dark); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; color: var(--text); }
+    textarea { min-height: 85px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .warning-banner { display: none; background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
+    .status-pill { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .q-card { border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 14px; background: #fafcff; }
+    .opt { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; cursor: pointer; background: #fff; }
+    .opt input { width: auto; margin-top: 4px; flex-shrink: 0; }
+    .result-box { padding: 18px; border-radius: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .share-box { margin-top: 12px; padding: 12px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; font-size: 13px; word-break: break-all; }
+    .hidden { display: none; }
+    @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } }
+  </style>
+</head>
+<body oncopy="return false;" oncut="return false;" onpaste="return false;" oncontextmenu="return false;">
+  <div class="container">
+    <div id="antiCheatAlert" class="warning-banner">
+      Anti-Cheating Alert: Tab switching or leaving the test window was detected! Violations logged: <span id="violationCount">0</span>
+    </div>
+    <div class="card">
+      <div class="header-bar">
+        <div class="brand-box">
+          <div id="brandLogoBox" class="brand-badge">US</div>
+          <div>
+            <h1 id="displayCompanyName">UKS SkillProof</h1>
+            <p class="muted" id="displayRoleSub">Verified Micro-Assessment &amp; Anti-Cheating Screening</p>
+          </div>
+        </div>
+        <div class="status-pill" id="timerBadge">Time: 15:00</div>
+      </div>
+      <div id="setupSection" class="no-print">
+        <h2>1. Recruiter / Organization Setup (White-Label)</h2>
+        <div class="grid-2">
+          <div><label>Company / Institution Name</label><input type="text" id="companyInput" placeholder="e.g., Gulf Talent Solutions" value="UKS SkillProof" /></div>
+          <div><label>Brand Accent Color</label><input type="color" id="colorInput" value="#0f4c81" /></div>
+          <div><label>Candidate Name</label><input type="text" id="candidateInput" placeholder="Enter candidate full name" /></div>
+          <div><label>Gemini API Key (Optional - Instant Questions Included)</label><input type="password" id="apiKeyInput" placeholder="AIza..." /></div>
+        </div>
+        <div style="margin-top: 12px;"><label>Job Description / Role Requirements</label><textarea id="jdInput">Customer Support Specialist handling live chat escalations, refund policies, SLA resolution, and clear written communication.</textarea></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="generateAssessment()">Generate &amp; Start Test</button>
+          <button class="btn btn-outline" onclick="copyShareLink()">Copy Candidate Link</button>
+        </div>
+        <div id="shareLinkOutput" class="share-box hidden"></div>
+      </div>
+      <div id="testSection" class="hidden">
+        <div class="header-bar">
+          <div><h2 id="activeCandidateTitle">Candidate Assessment</h2><p class="muted">Do not switch tabs or copy/paste. All actions are monitored.</p></div>
+          <button class="btn btn-outline no-print" id="backBtn" onclick="backToSetup()">Change Setup</button>
+        </div>
+        <div id="questionsContainer"></div>
+        <div class="btn-row no-print"><button class="btn btn-accent" onclick="submitTest()">Submit Assessment</button></div>
+      </div>
+      <div id="resultSection" class="hidden">
+        <div class="result-box"><h2>Assessment Verification Report</h2><p id="reportSummary" style="margin-bottom: 10px;"></p><p id="reportIntegrity" class="muted"></p></div>
+        <div class="btn-row no-print">
+          <button class="btn btn-primary" onclick="window.print()">Print / Save PDF Report</button>
+          <button class="btn btn-outline" id="againBtn" onclick="backToSetup()">Create Another Test</button>
+        </div>
+      </div>
+    </div>
+    <div id="trial-form" class="card no-print">
+      <h2>Activate Your 14-Day Free Trial</h2>
+      <p class="muted" style="margin-bottom: 14px;">Want white-label micro-assessments for your company, agency, or institute? Send your trial request via Email or WhatsApp.</p>
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div><label>Your Name &amp; Company</label><input id="leadName" type="text" placeholder="e.g., Sarah Ahmed — Apex HR" /></div>
+        <div><label>Work Email</label><input id="leadEmail" type="email" placeholder="name@company.com" /></div>
+        <div><label>Selected Plan</label><select id="leadPlan"><option value="Growth ($299/mo)">Growth ($299/mo)</option><option value="Starter ($99/mo)">Starter ($99/mo)</option><option value="Enterprise ($999/mo)">Enterprise ($999/mo)</option></select></div>
+        <div><label>Primary Hiring Role(s)</label><input id="leadRole" type="text" placeholder="e.g., Customer Support, Sales, Accounting" /></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="sendTrialRequest()">Send via Email</button>
+        <button type="button" class="btn btn-success" onclick="sendWhatsAppTrial()">Send via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    let questions = [];
+    let violations = 0;
+    let testActive = false;
+    let secondsLeft = 900;
+    let timerInterval = null;
+    let isCandidateLinkMode = false;
+
+    const fallbackQuestions = [
+      { q: "A customer is upset over a delayed order and threatens a chargeback. What is your strongest first step?", options: ["Argue that shipping delays are outside company control", "Acknowledge frustration calmly, verify order status, and offer a clear resolution", "Close the ticket and ask them to email later", "Promise an unapproved refund immediately without checking"], answer: 1 },
+      { q: "When handling multiple live support chats simultaneously, how should you prioritize?", options: ["Answer whichever chat arrived last", "Ignore urgent billing/outage tickets until general FAQs are done", "Prioritize SLA urgency and severity while setting clear expectations", "Send automated replies and leave chats open"], answer: 2 },
+      { q: "A policy exception is requested by a client that exceeds your approval limit. What do you do?", options: ["Approve it quietly to avoid conflict", "Refuse rudely citing company rules", "Document details accurately and escalate per approval workflow with transparent updates", "Delete the customer's previous messages"], answer: 2 },
+      { q: "Which metric best reflects whether a support resolution actually solved the root issue?", options: ["First Response Time alone", "Repeat contact / ticket reopen rate and CSAT", "Total messages typed per hour", "Number of canned responses used"], answer: 1 },
+      { q: "How should you communicate technical steps to a non-technical user?", options: ["Use heavy internal jargon so they trust the process", "Give vague instructions and tell them to figure it out", "Use plain, numbered steps with clear expected outcomes", "Paste raw system logs without explanation"], answer: 2 }
+    ];
+
+    function applyBranding() {
+      const company = document.getElementById("companyInput").value.trim() || "UKS SkillProof";
+      const color = document.getElementById("colorInput").value || "#0f4c81";
+      const role = document.getElementById("jdInput").value.trim();
+      document.documentElement.style.setProperty("--primary", color);
+      document.getElementById("displayCompanyName").textContent = company;
+      if (role) document.getElementById("displayRoleSub").textContent = role.slice(0, 95);
+      const initials = company.split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || "").join("") || "US";
+      document.getElementById("brandLogoBox").textContent = initials;
+    }
+
+    function buildCandidateUrl() {
+      const company = encodeURIComponent(document.getElementById("companyInput").value.trim() || "UKS SkillProof");
+      const color = encodeURIComponent(document.getElementById("colorInput").value || "#0f4c81");
+      const role = encodeURIComponent(document.getElementById("jdInput").value.trim().slice(0, 250));
+      const base = window.location.href.split("?")[0];
+      return `${base}?mode=candidate&company=${company}&color=${color}&role=${role}`;
+    }
+
+    function copyShareLink() {
+      applyBranding();
+      const url = buildCandidateUrl();
+      const box = document.getElementById("shareLinkOutput");
+      box.classList.remove("hidden");
+      box.textContent = "Shareable Candidate Test Link: " + url;
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+    }
+
+    async function generateAssessment() {
+      applyBranding();
+      const apiKey = document.getElementById("apiKeyInput").value.trim();
+      const jd = document.getElementById("jdInput").value.trim();
+      const candidate = document.getElementById("candidateInput").value.trim() || "Applicant";
+      questions = fallbackQuestions;
+      if (apiKey && jd) {
+        try {
+          const prompt = `Create 5 multiple-choice scenario questions for this job role: "${jd}". Return strictly a JSON array of 5 objects with keys: "q" (string), "options" (array of 4 strings), "answer" (index 0-3 of correct option). No markdown.`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+          if (!res.ok) throw new Error("Gemini API request failed");
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const parsed = JSON.parse(rawText.replace(/```json|```/g, "").trim());
+          if (Array.isArray(parsed) && parsed.length === 5 && parsed.every(q => typeof q.q === "string" && Array.isArray(q.options) && q.options.length === 4 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3)) questions = parsed;
+        } catch (err) { console.warn("Using fallback scenario set:", err); }
+      }
+      document.getElementById("activeCandidateTitle").textContent = `Candidate: ${candidate}`;
+      renderQuestions();
+      document.getElementById("setupSection").classList.add("hidden");
+      document.getElementById("resultSection").classList.add("hidden");
+      document.getElementById("testSection").classList.remove("hidden");
+      if (isCandidateLinkMode) {
+        document.getElementById("backBtn").classList.add("hidden");
+        document.getElementById("againBtn").classList.add("hidden");
+      }
+      violations = 0; secondsLeft = 900; testActive = true;
+      document.getElementById("violationCount").textContent = "0";
+      document.getElementById("antiCheatAlert").style.display = "none";
+      document.getElementById("timerBadge").textContent = "Time: 15:00";
+      startTimer();
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questionsContainer");
+      container.innerHTML = "";
+      questions.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "q-card";
+        const question = document.createElement("strong");
+        question.textContent = `Q${idx + 1}. ${item.q}`;
+        div.appendChild(question);
+        item.options.forEach((opt, oIdx) => {
+          const label = document.createElement("label");
+          label.className = "opt";
+          const radio = document.createElement("input");
+          radio.type = "radio"; radio.name = `q_${idx}`; radio.value = String(oIdx);
+          const span = document.createElement("span");
+          span.textContent = opt;
+          label.append(radio, span);
+          div.appendChild(label);
+        });
+        container.appendChild(div);
+      });
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!testActive) return;
+        secondsLeft--;
+        const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+        const s = String(secondsLeft % 60).padStart(2, "0");
+        document.getElementById("timerBadge").textContent = `Time: ${m}:${s}`;
+        if (secondsLeft <= 0) submitTest();
+      }, 1000);
+    }
+
+    function submitTest() {
+      if (!testActive) return;
+      testActive = false;
+      clearInterval(timerInterval);
+      let score = 0;
+      questions.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+        if (selected && Number(selected.value) === Number(item.answer)) score++;
+      });
+      const pct = questions.length ? Math.round((score / questions.length) * 100) : 0;
+      const candidate = document.getElementById("candidateInput").value.trim() || "Applicant";
+      const company = document.getElementById("companyInput").value.trim() || "Organization";
+      document.getElementById("testSection").classList.add("hidden");
+      document.getElementById("resultSection").classList.remove("hidden");
+      document.getElementById("reportSummary").textContent = `${candidate} scored ${score}/${questions.length} (${pct}%) for ${company}.`;
+      document.getElementById("reportIntegrity").textContent = `Integrity Log: ${violations} tab-switch/window-leave event(s) recorded.`;
+    }
+
+    function backToSetup() {
+      testActive = false; clearInterval(timerInterval);
+      document.getElementById("testSection").classList.add("hidden");
+      document.getElementById("resultSection").classList.add("hidden");
+      document.getElementById("setupSection").classList.remove("hidden");
+      document.getElementById("backBtn").classList.remove("hidden");
+      document.getElementById("againBtn").classList.remove("hidden");
+      isCandidateLinkMode = false;
+    }
+
+    function getLeadMessage() {
+      const name = document.getElementById("leadName").value.trim() || "Prospect";
+      const email = document.getElementById("leadEmail").value.trim() || "Not provided";
+      const plan = document.getElementById("leadPlan").value;
+      const role = document.getElementById("leadRole").value.trim() || "General Hiring";
+      return "Hello UKS SkillProof Team,\nI would like to request a 14-day free trial.\nName & Company: " + name + "\nWork Email: " + email + "\nPlan Interest: " + plan + "\nHiring Role(s): " + role;
+    }
+
+    function sendTrialRequest() {
+      const name = document.getElementById("leadName").value.trim() || "Prospect";
+      const subject = encodeURIComponent("UKS SkillProof — 14-Day Free Trial Request (" + name + ")");
+      const body = encodeURIComponent(getLeadMessage());
+      window.location.href = "mailto:kazimali020@gmail.com?subject=" + subject + "&body=" + body;
+    }
+
+    function sendWhatsAppTrial() {
+      const phone = "923004645751";
+      const text = encodeURIComponent(getLeadMessage());
+      window.open("https://wa.me/" + phone + "?text=" + text, "_blank", "noopener");
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (testActive && document.hidden) {
+        violations++;
+        document.getElementById("violationCount").textContent = String(violations);
+        document.getElementById("antiCheatAlert").style.display = "block";
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("company")) document.getElementById("companyInput").value = params.get("company");
+      if (params.get("color")) document.getElementById("colorInput").value = params.get("color");
+      if (params.get("role")) document.getElementById("jdInput").value = params.get("role");
+      applyBranding();
+      if (params.get("mode") === "candidate") {
+        isCandidateLinkMode = true;
+        generateAssessment();
+      }
+    });
+  </script>
+</body>
+</html>
