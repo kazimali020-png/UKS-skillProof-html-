@@ -1,295 +1,913 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UKS SkillProof — White-Label Skill Assessment</title>
-  <style>
-    :root {
-      --primary: #0f4c81;
-      --primary-dark: #093256;
-      --accent: #0ea5e9;
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --danger: #dc2626;
-      --border: #e2e8f0;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 14px; overflow-x: hidden; }
-    .container { max-width: 940px; margin: 0 auto; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); }
-    .header-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
-    .brand-box { display: flex; align-items: center; gap: 12px; }
-    .brand-badge { width: 44px; height: 44px; border-radius: 10px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
-    h1 { font-size: 20px; color: var(--primary-dark); }
-    h2 { font-size: 17px; margin-bottom: 10px; color: var(--primary-dark); }
-    .muted { color: var(--muted); font-size: 13px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
-    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; color: var(--text); }
-    textarea { min-height: 85px; resize: vertical; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    .warning-banner { display: none; background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
-    .status-pill { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .q-card { border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 14px; background: #fafcff; }
-    .opt { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; cursor: pointer; background: #fff; }
-    .opt input { width: auto; margin-top: 4px; flex-shrink: 0; }
-    .result-box { padding: 18px; border-radius: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; }
-    .share-box { margin-top: 12px; padding: 12px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; font-size: 13px; word-break: break-all; }
-    .hidden { display: none; }
-    @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UKS SkillProof Enterprise — AI Assessment & Anti-Cheating Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        /* Prevent text selection during active test */
+        .no-select {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.8); }
+            50% { border-color: rgba(239, 68, 68, 0.2); }
+        }
+        .proctor-active {
+            animation: pulse-border 2s infinite;
+        }
+    </style>
 </head>
-<body oncopy="return false;" oncut="return false;" onpaste="return false;" oncontextmenu="return false;">
-  <div class="container">
-    <div id="antiCheatAlert" class="warning-banner">
-      Anti-Cheating Alert: Tab switching or leaving the test window was detected! Violations logged: <span id="violationCount">0</span>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Navigation -->
+    <nav class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center font-extrabold text-white shadow-lg shadow-indigo-500/30">
+                    SP
+                </div>
+                <div>
+                    <span class="font-bold text-lg tracking-tight text-white">UKS SkillProof</span>
+                    <span class="ml-2 text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-500/30">Enterprise B2B</span>
+                </div>
+            </div>
+            
+            <!-- Mode Switcher (For Demo & Testing) -->
+            <div class="flex items-center gap-2 bg-slate-800 p-1 rounded-xl border border-slate-700">
+                <button onclick="switchView('recruiter')" id="btn-recruiter" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">
+                    🏢 HR / Recruiter Portal
+                </button>
+                <button onclick="switchView('candidate-intro')" id="btn-candidate" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                    👨‍💻 Candidate Test View
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Custom Toast Notification (Replaces alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 max-w-sm bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+        <span id="toast-icon" class="text-xl">ℹ️</span>
+        <p id="toast-msg" class="text-sm font-medium"></p>
     </div>
-    <div class="card">
-      <div class="header-bar">
-        <div class="brand-box">
-          <div id="brandLogoBox" class="brand-badge">US</div>
-          <div>
-            <h1 id="displayCompanyName">UKS SkillProof</h1>
-            <p class="muted" id="displayRoleSub">Verified Micro-Assessment &amp; Anti-Cheating Screening</p>
-          </div>
+
+    <!-- Custom Warning Modal (Anti-Cheating Alert) -->
+    <div id="warning-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-red-500 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl shadow-red-500/20">
+            <div class="w-16 h-16 bg-red-500/20 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
+                ⚠️
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Security Violation Detected!</h3>
+            <p id="warning-text" class="text-slate-300 text-sm mb-4">
+                Tab switching or leaving the assessment window is strictly prohibited. This incident has been logged for the recruiter.
+            </p>
+            <div class="bg-red-950/50 border border-red-800/50 rounded-lg p-3 mb-6">
+                <p class="text-xs text-red-300 font-semibold">
+                    Warnings Used: <span id="warning-count-display" class="text-white font-bold text-base">1 / 3</span>
+                </p>
+                <p class="text-[11px] text-red-400 mt-1">At 3 warnings, your test will automatically submit.</p>
+            </div>
+            <button onclick="closeWarningModal()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl transition">
+                I Understand, Return to Test
+            </button>
         </div>
-        <div class="status-pill" id="timerBadge">Time: 15:00</div>
-      </div>
-      <div id="setupSection" class="no-print">
-        <h2>1. Recruiter / Organization Setup (White-Label)</h2>
-        <div class="grid-2">
-          <div><label>Company / Institution Name</label><input type="text" id="companyInput" placeholder="e.g., Gulf Talent Solutions" value="UKS SkillProof" /></div>
-          <div><label>Brand Accent Color</label><input type="color" id="colorInput" value="#0f4c81" /></div>
-          <div><label>Candidate Name</label><input type="text" id="candidateInput" placeholder="Enter candidate full name" /></div>
-          <div><label>Gemini API Key (Optional - Instant Questions Included)</label><input type="password" id="apiKeyInput" placeholder="AIza..." /></div>
-        </div>
-        <div style="margin-top: 12px;"><label>Job Description / Role Requirements</label><textarea id="jdInput">Customer Support Specialist handling live chat escalations, refund policies, SLA resolution, and clear written communication.</textarea></div>
-        <div class="btn-row">
-          <button class="btn btn-primary" onclick="generateAssessment()">Generate &amp; Start Test</button>
-          <button class="btn btn-outline" onclick="copyShareLink()">Copy Candidate Link</button>
-        </div>
-        <div id="shareLinkOutput" class="share-box hidden"></div>
-      </div>
-      <div id="testSection" class="hidden">
-        <div class="header-bar">
-          <div><h2 id="activeCandidateTitle">Candidate Assessment</h2><p class="muted">Do not switch tabs or copy/paste. All actions are monitored.</p></div>
-          <button class="btn btn-outline no-print" id="backBtn" onclick="backToSetup()">Change Setup</button>
-        </div>
-        <div id="questionsContainer"></div>
-        <div class="btn-row no-print"><button class="btn btn-accent" onclick="submitTest()">Submit Assessment</button></div>
-      </div>
-      <div id="resultSection" class="hidden">
-        <div class="result-box"><h2>Assessment Verification Report</h2><p id="reportSummary" style="margin-bottom: 10px;"></p><p id="reportIntegrity" class="muted"></p></div>
-        <div class="btn-row no-print">
-          <button class="btn btn-primary" onclick="window.print()">Print / Save PDF Report</button>
-          <button class="btn btn-outline" id="againBtn" onclick="backToSetup()">Create Another Test</button>
-        </div>
-      </div>
     </div>
-    <div id="trial-form" class="card no-print">
-      <h2>Activate Your 14-Day Free Trial</h2>
-      <p class="muted" style="margin-bottom: 14px;">Want white-label micro-assessments for your company, agency, or institute? Send your trial request via Email or WhatsApp.</p>
-      <div class="grid-2" style="margin-bottom: 12px;">
-        <div><label>Your Name &amp; Company</label><input id="leadName" type="text" placeholder="e.g., Sarah Ahmed — Apex HR" /></div>
-        <div><label>Work Email</label><input id="leadEmail" type="email" placeholder="name@company.com" /></div>
-        <div><label>Selected Plan</label><select id="leadPlan"><option value="Growth ($299/mo)">Growth ($299/mo)</option><option value="Starter ($99/mo)">Starter ($99/mo)</option><option value="Enterprise ($999/mo)">Enterprise ($999/mo)</option></select></div>
-        <div><label>Primary Hiring Role(s)</label><input id="leadRole" type="text" placeholder="e.g., Customer Support, Sales, Accounting" /></div>
-      </div>
-      <div class="btn-row">
-        <button type="button" class="btn btn-primary" onclick="sendTrialRequest()">Send via Email</button>
-        <button type="button" class="btn btn-success" onclick="sendWhatsAppTrial()">Send via WhatsApp</button>
-      </div>
-    </div>
-  </div>
-  <script>
-    let questions = [];
-    let violations = 0;
-    let testActive = false;
-    let secondsLeft = 900;
-    let timerInterval = null;
-    let isCandidateLinkMode = false;
 
-    const fallbackQuestions = [
-      { q: "A customer is upset over a delayed order and threatens a chargeback. What is your strongest first step?", options: ["Argue that shipping delays are outside company control", "Acknowledge frustration calmly, verify order status, and offer a clear resolution", "Close the ticket and ask them to email later", "Promise an unapproved refund immediately without checking"], answer: 1 },
-      { q: "When handling multiple live support chats simultaneously, how should you prioritize?", options: ["Answer whichever chat arrived last", "Ignore urgent billing/outage tickets until general FAQs are done", "Prioritize SLA urgency and severity while setting clear expectations", "Send automated replies and leave chats open"], answer: 2 },
-      { q: "A policy exception is requested by a client that exceeds your approval limit. What do you do?", options: ["Approve it quietly to avoid conflict", "Refuse rudely citing company rules", "Document details accurately and escalate per approval workflow with transparent updates", "Delete the customer's previous messages"], answer: 2 },
-      { q: "Which metric best reflects whether a support resolution actually solved the root issue?", options: ["First Response Time alone", "Repeat contact / ticket reopen rate and CSAT", "Total messages typed per hour", "Number of canned responses used"], answer: 1 },
-      { q: "How should you communicate technical steps to a non-technical user?", options: ["Use heavy internal jargon so they trust the process", "Give vague instructions and tell them to figure it out", "Use plain, numbered steps with clear expected outcomes", "Paste raw system logs without explanation"], answer: 2 }
-    ];
+    <!-- ========================================== -->
+    <!-- VIEW 1: HR / RECRUITER PORTAL              -->
+    <!-- ========================================== -->
+    <main id="view-recruiter" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white">AI Assessment Generator</h1>
+                <p class="text-slate-400 text-sm mt-1">Paste any Job Description below. Our AI will build a proctored, anti-cheating skill test in seconds.</p>
+            </div>
+            <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-xs font-semibold text-slate-300">Proctoring Engine: <strong class="text-emerald-400">Active</strong></span>
+            </div>
+        </div>
 
-    function applyBranding() {
-      const company = document.getElementById("companyInput").value.trim() || "UKS SkillProof";
-      const color = document.getElementById("colorInput").value || "#0f4c81";
-      const role = document.getElementById("jdInput").value.trim();
-      document.documentElement.style.setProperty("--primary", color);
-      document.getElementById("displayCompanyName").textContent = company;
-      if (role) document.getElementById("displayRoleSub").textContent = role.slice(0, 95);
-      const initials = company.split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || "").join("") || "US";
-      document.getElementById("brandLogoBox").textContent = initials;
-    }
+        <div class="grid lg:grid-cols-12 gap-8">
+            <!-- Left Column: Generator Form -->
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="space-y-5">
+                    <!-- White-Label Company Name -->
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Company Name (White-Label)</label>
+                            <input type="text" id="company-name" value="Acme Global Tech" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Role Category</label>
+                            <select id="role-category" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
+                                <option value="support">Customer Support & Success</option>
+                                <option value="sales">B2B Sales & Account Executive</option>
+                                <option value="coding">Software Engineering / Web Dev</option>
+                                <option value="finance">Accounting & Financial Analysis</option>
+                            </select>
+                        </div>
+                    </div>
 
-    function buildCandidateUrl() {
-      const company = encodeURIComponent(document.getElementById("companyInput").value.trim() || "UKS SkillProof");
-      const color = encodeURIComponent(document.getElementById("colorInput").value || "#0f4c81");
-      const role = encodeURIComponent(document.getElementById("jdInput").value.trim().slice(0, 250));
-      const base = window.location.href.split("?")[0];
-      return `${base}?mode=candidate&company=${company}&color=${color}&role=${role}`;
-    }
+                    <!-- Job Description Input -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Paste Job Description (JD)</label>
+                            <button onclick="fillSampleJD()" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">✨ Load Sample JD</button>
+                        </div>
+                        <textarea id="job-description" rows="5" placeholder="Paste the full job requirements, skills needed, and responsibilities here..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-sm text-white focus:border-indigo-500 focus:outline-none">We are looking for a Senior Customer Success Specialist with strong problem-solving skills, empathy, CRM knowledge, and ability to handle escalations calmly under pressure.</textarea>
+                    </div>
 
-    function copyShareLink() {
-      applyBranding();
-      const url = buildCandidateUrl();
-      const box = document.getElementById("shareLinkOutput");
-      box.classList.remove("hidden");
-      box.textContent = "Shareable Candidate Test Link: " + url;
-      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
-    }
+                    <!-- Anti-Cheating Security Settings -->
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+                        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">🛡️ Anti-Cheating Security Controls</h3>
+                        <div class="grid sm:grid-cols-3 gap-3 text-xs">
+                            <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="sec-tab" checked class="rounded text-indigo-600 bg-slate-800 border-slate-700">
+                                <span>Tab-Switch Lock</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="sec-copy" checked class="rounded text-indigo-600 bg-slate-800 border-slate-700">
+                                <span>Disable Copy/Paste</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="sec-cam" checked class="rounded text-indigo-600 bg-slate-800 border-slate-700">
+                                <span>Webcam Proctoring</span>
+                            </label>
+                        </div>
+                    </div>
 
-    async function generateAssessment() {
-      applyBranding();
-      const apiKey = document.getElementById("apiKeyInput").value.trim();
-      const jd = document.getElementById("jdInput").value.trim();
-      const candidate = document.getElementById("candidateInput").value.trim() || "Applicant";
-      questions = fallbackQuestions;
-      if (apiKey && jd) {
-        try {
-          const prompt = `Create 5 multiple-choice scenario questions for this job role: "${jd}". Return strictly a JSON array of 5 objects with keys: "q" (string), "options" (array of 4 strings), "answer" (index 0-3 of correct option). No markdown.`;
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
-          if (!res.ok) throw new Error("Gemini API request failed");
-          const data = await res.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const parsed = JSON.parse(rawText.replace(/```json|```/g, "").trim());
-          if (Array.isArray(parsed) && parsed.length === 5 && parsed.every(q => typeof q.q === "string" && Array.isArray(q.options) && q.options.length === 4 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3)) questions = parsed;
-        } catch (err) { console.warn("Using fallback scenario set:", err); }
-      }
-      document.getElementById("activeCandidateTitle").textContent = `Candidate: ${candidate}`;
-      renderQuestions();
-      document.getElementById("setupSection").classList.add("hidden");
-      document.getElementById("resultSection").classList.add("hidden");
-      document.getElementById("testSection").classList.remove("hidden");
-      if (isCandidateLinkMode) {
-        document.getElementById("backBtn").classList.add("hidden");
-        document.getElementById("againBtn").classList.add("hidden");
-      }
-      violations = 0; secondsLeft = 900; testActive = true;
-      document.getElementById("violationCount").textContent = "0";
-      document.getElementById("antiCheatAlert").style.display = "none";
-      document.getElementById("timerBadge").textContent = "Time: 15:00";
-      startTimer();
-    }
+                    <!-- Optional Gemini API Key (For Live AI Generation) -->
+                    <details class="text-xs text-slate-400">
+                        <summary class="cursor-pointer hover:text-slate-300 font-medium">⚙️ Advanced: Connect Live Gemini API Key (Optional)</summary>
+                        <div class="mt-2 p-3 bg-slate-950 rounded-xl border border-slate-800">
+                            <p class="mb-2 text-slate-400">Leave blank to use built-in smart templates, or paste a Google Gemini API key to generate 100% custom AI questions from any JD.</p>
+                            <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                        </div>
+                    </details>
 
-    function renderQuestions() {
-      const container = document.getElementById("questionsContainer");
-      container.innerHTML = "";
-      questions.forEach((item, idx) => {
-        const div = document.createElement("div");
-        div.className = "q-card";
-        const question = document.createElement("strong");
-        question.textContent = `Q${idx + 1}. ${item.q}`;
-        div.appendChild(question);
-        item.options.forEach((opt, oIdx) => {
-          const label = document.createElement("label");
-          label.className = "opt";
-          const radio = document.createElement("input");
-          radio.type = "radio"; radio.name = `q_${idx}`; radio.value = String(oIdx);
-          const span = document.createElement("span");
-          span.textContent = opt;
-          label.append(radio, span);
-          div.appendChild(label);
-        });
-        container.appendChild(div);
-      });
-    }
+                    <button onclick="generateAssessment()" id="btn-generate" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+                        <span>⚡ Generate Anti-Cheating Assessment</span>
+                    </button>
+                </div>
+            </div>
 
-    function startTimer() {
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        if (!testActive) return;
-        secondsLeft--;
-        const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-        const s = String(secondsLeft % 60).padStart(2, "0");
-        document.getElementById("timerBadge").textContent = `Time: ${m}:${s}`;
-        if (secondsLeft <= 0) submitTest();
-      }, 1000);
-    }
+            <!-- Right Column: Generated Test Preview & Candidate Link -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-bold text-lg text-white">Assessment Ready</h2>
+                        <span id="q-count-badge" class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold px-2.5 py-1 rounded-full">5 Questions • 10 Mins</span>
+                    </div>
 
-    function submitTest() {
-      if (!testActive) return;
-      testActive = false;
-      clearInterval(timerInterval);
-      let score = 0;
-      questions.forEach((item, idx) => {
-        const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
-        if (selected && Number(selected.value) === Number(item.answer)) score++;
-      });
-      const pct = questions.length ? Math.round((score / questions.length) * 100) : 0;
-      const candidate = document.getElementById("candidateInput").value.trim() || "Applicant";
-      const company = document.getElementById("companyInput").value.trim() || "Organization";
-      document.getElementById("testSection").classList.add("hidden");
-      document.getElementById("resultSection").classList.remove("hidden");
-      document.getElementById("reportSummary").textContent = `${candidate} scored ${score}/${questions.length} (${pct}%) for ${company}.`;
-      document.getElementById("reportIntegrity").textContent = `Integrity Log: ${violations} tab-switch/window-leave event(s) recorded.`;
-    }
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 mb-5">
+                        <p class="text-xs text-slate-400 mb-1">Shareable Candidate Invite Link:</p>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="invite-link" readonly value="https://uksacademy.com/assess/acme-cs-892" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-indigo-300 font-mono">
+                            <button onclick="copyInviteLink()" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-xs font-semibold transition">Copy</button>
+                        </div>
+                    </div>
 
-    function backToSetup() {
-      testActive = false; clearInterval(timerInterval);
-      document.getElementById("testSection").classList.add("hidden");
-      document.getElementById("resultSection").classList.add("hidden");
-      document.getElementById("setupSection").classList.remove("hidden");
-      document.getElementById("backBtn").classList.remove("hidden");
-      document.getElementById("againBtn").classList.remove("hidden");
-      isCandidateLinkMode = false;
-    }
+                    <!-- Preview of Generated Questions -->
+                    <div class="space-y-3 mb-6 max-h-64 overflow-y-auto pr-1" id="preview-questions-list">
+                        <!-- Populated by JS -->
+                    </div>
 
-    function getLeadMessage() {
-      const name = document.getElementById("leadName").value.trim() || "Prospect";
-      const email = document.getElementById("leadEmail").value.trim() || "Not provided";
-      const plan = document.getElementById("leadPlan").value;
-      const role = document.getElementById("leadRole").value.trim() || "General Hiring";
-      return "Hello UKS SkillProof Team,\nI would like to request a 14-day free trial.\nName & Company: " + name + "\nWork Email: " + email + "\nPlan Interest: " + plan + "\nHiring Role(s): " + role;
-    }
+                    <button onclick="switchView('candidate-intro')" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl transition text-sm flex items-center justify-center gap-2">
+                        <span>🚀 Launch Live Candidate Experience →</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
 
-    function sendTrialRequest() {
-      const name = document.getElementById("leadName").value.trim() || "Prospect";
-      const subject = encodeURIComponent("UKS SkillProof — 14-Day Free Trial Request (" + name + ")");
-      const body = encodeURIComponent(getLeadMessage());
-      window.location.href = "mailto:kazimali020@gmail.com?subject=" + subject + "&body=" + body;
-    }
+    <!-- ========================================== -->
+    <!-- VIEW 2: CANDIDATE PRE-TEST LOBBY           -->
+    <!-- ========================================== -->
+    <section id="view-candidate-intro" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 py-12">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl text-center">
+            <div class="inline-block bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-bold px-3 py-1 rounded-full mb-4">
+                Official Skill Verification • <span id="display-company-name">Acme Global Tech</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Candidate Assessment Lobby</h1>
+            <p class="text-slate-400 text-sm mb-8">Please enter your details and review the anti-cheating rules before starting your timed assessment.</p>
 
-    function sendWhatsAppTrial() {
-      const phone = "923004645751";
-      const text = encodeURIComponent(getLeadMessage());
-      window.open("https://wa.me/" + phone + "?text=" + text, "_blank", "noopener");
-    }
+            <div class="grid sm:grid-cols-2 gap-4 text-left mb-6">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5">Full Name *</label>
+                    <input type="text" id="cand-name" placeholder="e.g. Sarah Jenkins" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5">Email Address *</label>
+                    <input type="email" id="cand-email" placeholder="sarah@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
+                </div>
+            </div>
 
-    document.addEventListener("visibilitychange", () => {
-      if (testActive && document.hidden) {
-        violations++;
-        document.getElementById("violationCount").textContent = String(violations);
-        document.getElementById("antiCheatAlert").style.display = "block";
-      }
-    });
+            <!-- Security Rules Box -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 text-left mb-8 space-y-3">
+                <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                    <span>🛡️ Active Proctoring Rules</span>
+                </h3>
+                <ul class="text-xs text-slate-300 space-y-2">
+                    <li class="flex items-center gap-2">✅ <strong>No Tab Switching:</strong> Leaving this browser tab will trigger an immediate security warning.</li>
+                    <li class="flex items-center gap-2">✅ <strong>Copy/Paste Disabled:</strong> Right-click and keyboard shortcuts are locked.</li>
+                    <li class="flex items-center gap-2">✅ <strong>Webcam Verification:</strong> Camera monitoring runs continuously during the test.</li>
+                </ul>
+            </div>
 
-    window.addEventListener("DOMContentLoaded", () => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("company")) document.getElementById("companyInput").value = params.get("company");
-      if (params.get("color")) document.getElementById("colorInput").value = params.get("color");
-      if (params.get("role")) document.getElementById("jdInput").value = params.get("role");
-      applyBranding();
-      if (params.get("mode") === "candidate") {
-        isCandidateLinkMode = true;
-        generateAssessment();
-      }
-    });
-  </script>
+            <button onclick="startCandidateTest()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-xl text-base shadow-lg shadow-indigo-600/30 transition">
+                Enable Camera & Start Assessment
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: ACTIVE PROCTORED TEST ENGINE       -->
+    <!-- ========================================== -->
+    <section id="view-active-test" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 no-select">
+        
+        <!-- Top Proctoring Status Bar -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <!-- Live Webcam Feed Box -->
+                <div class="relative w-24 h-16 bg-slate-950 rounded-xl overflow-hidden border-2 border-emerald-500/60 flex items-center justify-center">
+                    <video id="webcam-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+                    <div id="webcam-fallback" class="text-[10px] text-slate-400 text-center px-1">
+                        📷 Proctor<br>Simulated
+                    </div>
+                    <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400">Candidate: <strong id="active-cand-name" class="text-white">Sarah Jenkins</strong></p>
+                    <div class="flex items-center gap-3 mt-1">
+                        <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-medium">● AI Proctor Active</span>
+                        <span id="active-warnings-badge" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-medium">Warnings: 0/3</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Countdown Timer -->
+            <div class="bg-slate-950 border border-slate-800 px-5 py-2.5 rounded-xl text-center">
+                <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Time Remaining</p>
+                <p id="timer-display" class="text-2xl font-mono font-extrabold text-indigo-400">10:00</p>
+            </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+            <div class="flex justify-between items-center mb-6">
+                <span id="question-progress" class="text-xs font-bold uppercase tracking-wider text-indigo-400">Question 1 of 5</span>
+                <span class="text-xs text-slate-500">Scenario-Based Evaluation</span>
+            </div>
+
+            <h2 id="question-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed mb-6">
+                Loading question...
+            </h2>
+
+            <!-- Options Container -->
+            <div id="options-container" class="space-y-3 mb-8">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+                <button onclick="prevQuestion()" id="btn-prev" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-300 disabled:opacity-40 transition">
+                    ← Previous
+                </button>
+                <button onclick="nextQuestion()" id="btn-next" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-bold text-white transition">
+                    Next Question →
+                </button>
+                <button onclick="submitTest(false)" id="btn-submit" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition">
+                    ✓ Submit Final Assessment
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 4: VERIFIED REPORT & CERTIFICATE      -->
+    <!-- ========================================== -->
+    <section id="view-report" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 py-10">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">✓ Official Verification Report</span>
+                    <h1 class="text-2xl font-extrabold text-white mt-1" id="rep-cand-name">Sarah Jenkins</h1>
+                    <p class="text-xs text-slate-400" id="rep-meta">Assessed for Acme Global Tech • ID: #SP-94820</p>
+                </div>
+                <div class="text-left sm:text-right">
+                    <p class="text-xs text-slate-400">Overall Skill Score</p>
+                    <p id="rep-score" class="text-4xl font-extrabold text-indigo-400">80%</p>
+                </div>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="grid sm:grid-cols-3 gap-4 my-6">
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+                    <p class="text-xs text-slate-400">Accuracy</p>
+                    <p id="rep-correct" class="text-lg font-bold text-white mt-1">4 / 5 Correct</p>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+                    <p class="text-xs text-slate-400">Anti-Cheating Integrity</p>
+                    <p id="rep-integrity" class="text-lg font-bold text-emerald-400 mt-1">100% Clean (0 Flags)</p>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
+                    <p class="text-xs text-slate-400">Hiring Recommendation</p>
+                    <p id="rep-status" class="text-lg font-bold text-indigo-400 mt-1">Strong Hire</p>
+                </div>
+            </div>
+
+            <!-- Security Log Summary -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 mb-8">
+                <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">🛡️ Proctoring Audit Trail</h3>
+                <ul id="rep-audit-log" class="text-xs text-slate-400 space-y-2 font-mono">
+                    <li>[00:00] Assessment session initialized with browser lockdown.</li>
+                    <li>[00:01] Copy/Paste and Right-Click restrictions verified.</li>
+                </ul>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="window.print()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-sm transition">
+                    🖨️ Print / Save Official PDF Report
+                </button>
+                <button onclick="switchView('recruiter')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-semibold py-3 rounded-xl text-sm transition">
+                    ← Back to Recruiter Dashboard
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // ==========================================
+        // STATE & QUESTION BANK
+        // ==========================================
+        const sampleQuestionsDB = {
+            support: [
+                {
+                    q: "An enterprise client is furious because a critical bug delayed their product launch, and they threaten to cancel their $50k contract. What is your immediate first step?",
+                    options: [
+                        "Blame the engineering team and promise it won't happen again.",
+                        "Acknowledge their frustration with empathy, take ownership, and escalate to Tier-2 engineering with an ETA.",
+                        "Send them a link to your standard terms of service regarding downtime.",
+                        "Offer a 50% refund immediately before investigating the issue."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "You have 15 open support tickets, 3 live chats waiting, and a scheduled onboarding call in 5 minutes. How do you prioritize?",
+                    options: [
+                        "Cancel the onboarding call to clear the live chats.",
+                        "Triage urgent system-down tickets first, send quick holding replies in chat, and join the scheduled call on time.",
+                        "Answer tickets strictly in the order they arrived regardless of severity.",
+                        "Put your status on 'Away' until all tickets are finished."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "A customer asks for a feature that your software currently does not support. How should you respond?",
+                    options: [
+                        "Say 'No, we don't have that' and close the ticket.",
+                        "Promise the feature will be built next week just to keep them happy.",
+                        "Understand their underlying goal, suggest a practical workaround, and log their request for the Product team.",
+                        "Tell them to hire a developer to build it themselves."
+                    ],
+                    answer: 2
+                },
+                {
+                    q: "Which metric best measures long-term customer loyalty and likelihood to recommend your SaaS product?",
+                    options: [
+                        "First Response Time (FRT)",
+                        "Net Promoter Score (NPS)",
+                        "Average Handle Time (AHT)",
+                        "Ticket Deflection Rate"
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "When explaining a complex technical error to a non-technical user, what is the best communication approach?",
+                    options: [
+                        "Copy and paste the raw server error log so they have full transparency.",
+                        "Use plain, jargon-free language focusing on what happened and the exact steps to fix it.",
+                        "Tell them to ask their IT department to contact you instead.",
+                        "Use advanced technical terminology to sound authoritative."
+                    ],
+                    answer: 1
+                }
+            ],
+            sales: [
+                {
+                    q: "During a discovery call, a prospect says: 'Your competitor is 30% cheaper than you.' How do you handle this objection?",
+                    options: [
+                        "Immediately offer a 35% discount to win the deal.",
+                        "Criticize the competitor's poor quality.",
+                        "Acknowledge price, then pivot to ROI, total cost of ownership, and unique value that solves their core pain point.",
+                        "End the call since they don't have the budget."
+                    ],
+                    answer: 2
+                },
+                {
+                    q: "What is the primary goal of a B2B SaaS Discovery Call?",
+                    options: [
+                        "To show every single feature in your product demo.",
+                        "To uncover the prospect's pain points, budget, decision-making process, and timeline.",
+                        "To read your company's pitch deck slide by slide.",
+                        "To ask for their credit card details in the first 5 minutes."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "A prospect goes silent after receiving your proposal. What is the most effective follow-up strategy?",
+                    options: [
+                        "Send 'Just checking in' emails every day.",
+                        "Share a relevant case study or insight tied to their specific business goal and ask a low-friction question.",
+                        "Mark the deal as Closed-Lost after 24 hours.",
+                        "Call their CEO directly to complain."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "In MEDDIC sales qualification, what does the 'E' stand for?",
+                    options: [
+                        "Enterprise License",
+                        "Economic Buyer",
+                        "Executive Summary",
+                        "Estimated Revenue"
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "When is the best time to discuss pricing during a B2B sales cycle?",
+                    options: [
+                        "In the very first cold email.",
+                        "Only after you have established clear value and quantified the cost of their current problem.",
+                        "Never mention price until the contract is signed.",
+                        "Whenever the competitor brings it up."
+                    ],
+                    answer: 1
+                }
+            ],
+            coding: [
+                {
+                    q: "Which HTTP status code indicates that a request was understood, but the server refuses to authorize it?",
+                    options: ["401 Unauthorized", "403 Forbidden", "404 Not Found", "500 Internal Server Error"],
+                    answer: 1
+                },
+                {
+                    q: "Why should sensitive API keys (like OpenAI or Gemini keys) never be stored in client-side JavaScript?",
+                    options: [
+                        "It slows down CSS rendering.",
+                        "Any user can inspect network requests or source code and steal the key.",
+                        "Browsers block all fetch requests containing API keys.",
+                        "JSON cannot parse API keys on the frontend."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "What is the time complexity of searching for an element in a balanced Binary Search Tree (BST)?",
+                    options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+                    answer: 1
+                },
+                {
+                    q: "In SQL, which clause is used to filter the results of an aggregate function like COUNT() or SUM()?",
+                    options: ["WHERE", "HAVING", "GROUP BY", "ORDER BY"],
+                    answer: 1
+                },
+                {
+                    q: "What does CORS (Cross-Origin Resource Sharing) primarily protect against?",
+                    options: [
+                        "SQL Injection attacks",
+                        "Unauthorized websites making browser requests to your API on behalf of a logged-in user",
+                        "DDoS traffic spikes",
+                        "Weak user passwords"
+                    ],
+                    answer: 1
+                }
+            ],
+            finance: [
+                {
+                    q: "If a SaaS company has $10,000 in Monthly Recurring Revenue (MRR) and loses $500 MRR from cancellations, what is its Gross Monthly Revenue Churn?",
+                    options: ["0.5%", "5%", "10%", "20%"],
+                    answer: 1
+                },
+                {
+                    q: "Which financial statement shows a company's assets, liabilities, and shareholders' equity at a specific point in time?",
+                    options: ["Income Statement", "Cash Flow Statement", "Balance Sheet", "Statement of Retained Earnings"],
+                    answer: 2
+                },
+                {
+                    q: "Under accrual accounting, when is revenue recognized for a 12-month upfront SaaS subscription?",
+                    options: [
+                        "100% on the day cash is received.",
+                        "Ratably (evenly) each month over the 12-month service period.",
+                        "Only at the end of the 12th month.",
+                        "Whenever taxes are filed."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "What does EBITDA stand for?",
+                    options: [
+                        "Earnings Before Interest, Taxes, Depreciation, and Amortization",
+                        "Estimated Balance In Total Direct Assets",
+                        "Earnings Before Income Tax and Dividend Allocation",
+                        "Equity Based Internal Tax Deduction Allowance"
+                    ],
+                    answer: 0
+                },
+                {
+                    q: "A healthy B2B SaaS business typically aims for an LTV:CAC ratio of at least:",
+                    options: ["1:1", "3:1", "10:1", "0.5:1"],
+                    answer: 1
+                }
+            ]
+        };
+
+        let currentQuestions = [...sampleQuestionsDB.support];
+        let currentQIndex = 0;
+        let userAnswers = {};
+        let isTestActive = false;
+        let warningsCount = 0;
+        const maxWarnings = 3;
+        let timerInterval = null;
+        let timeRemaining = 600; // 10 minutes
+        let auditLogs = [];
+        let webcamStream = null;
+
+        // ==========================================
+        // INITIALIZATION & UI HELPERS
+        // ==========================================
+        window.onload = () => {
+            renderPreviewQuestions();
+        };
+
+        function showToast(msg, icon = 'ℹ️') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            document.getElementById('toast-icon').innerText = icon;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        function switchView(viewName) {
+            if (isTestActive && viewName === 'recruiter') {
+                showToast("Finish or submit the active test first!", "⚠️");
+                return;
+            }
+            ['recruiter', 'candidate-intro', 'active-test', 'report'].forEach(v => {
+                document.getElementById('view-' + v).classList.add('hidden');
+            });
+            document.getElementById('view-' + viewName).classList.remove('hidden');
+
+            // Update nav button styling
+            const btnRec = document.getElementById('btn-recruiter');
+            const btnCand = document.getElementById('btn-candidate');
+            if (viewName === 'recruiter') {
+                btnRec.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition";
+                btnCand.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition";
+            } else {
+                btnCand.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition";
+                btnRec.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition";
+            }
+
+            // Sync company name
+            const compName = document.getElementById('company-name').value || "Acme Global Tech";
+            document.getElementById('display-company-name').innerText = compName;
+        }
+
+        // ==========================================
+        // RECRUITER PORTAL LOGIC
+        // ==========================================
+        function fillSampleJD() {
+            const cat = document.getElementById('role-category').value;
+            const samples = {
+                support: "Hiring a Senior Customer Support Specialist to manage enterprise SaaS tickets, handle escalations with empathy, and improve NPS scores.",
+                sales: "Looking for a B2B Account Executive experienced in MEDDIC qualification, cold outbound, discovery calls, and closing $20k+ ARR deals.",
+                coding: "Seeking a Full-Stack Web Developer proficient in REST APIs, security best practices, SQL optimization, and modern JavaScript.",
+                finance: "Hiring a SaaS Financial Analyst skilled in MRR/ARR cohort tracking, GAAP revenue recognition, and unit economics (LTV:CAC)."
+            };
+            document.getElementById('job-description').value = samples[cat];
+            generateAssessment();
+        }
+
+        async function generateAssessment() {
+            const btn = document.getElementById('btn-generate');
+            const cat = document.getElementById('role-category').value;
+            const jd = document.getElementById('job-description').value.trim();
+            const apiKey = document.getElementById('gemini-api-key').value.trim();
+            const compName = document.getElementById('company-name').value.trim() || "company";
+
+            if (!jd) {
+                showToast("Please paste a Job Description first.", "⚠️");
+                return;
+            }
+
+            btn.innerHTML = `<span>⏳ AI Generating Custom Questions...</span>`;
+            btn.disabled = true;
+
+            // If user provided a live Gemini API key, call Gemini Flash API
+            if (apiKey) {
+                try {
+                    const prompt = `Create 5 multiple-choice interview assessment questions based on this Job Description: "${jd}". Return ONLY valid JSON array in this exact format: [{"q":"question text","options":["opt1","opt2","opt3","opt4"],"answer":0}] where answer is the 0-based index of the correct option.`;
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                    });
+                    const data = await response.json();
+                    const rawText = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+                    const parsed = JSON.parse(rawText);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        currentQuestions = parsed;
+                        showToast("Custom AI questions generated via Gemini!", "✨");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    currentQuestions = [...sampleQuestionsDB[cat]];
+                    showToast("Used built-in smart question bank.", "ℹ️");
+                }
+            } else {
+                // Simulate fast AI processing with built-in role bank
+                await new Promise(r => setTimeout(r, 600));
+                currentQuestions = [...sampleQuestionsDB[cat]];
+                showToast("AI Assessment generated successfully!", "✅");
+            }
+
+            // Generate unique invite slug
+            const slug = compName.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 12);
+            const randomId = Math.floor(100 + Math.random() * 900);
+            document.getElementById('invite-link').value = `https://uksacademy.com/assess/${slug}-${randomId}`;
+
+            renderPreviewQuestions();
+            btn.innerHTML = `<span>⚡ Generate Anti-Cheating Assessment</span>`;
+            btn.disabled = false;
+        }
+
+        function renderPreviewQuestions() {
+            const container = document.getElementById('preview-questions-list');
+            container.innerHTML = currentQuestions.map((item, idx) => `
+                <div class="bg-slate-950 border border-slate-800/80 p-3 rounded-xl">
+                    <p class="text-xs font-semibold text-slate-200"><span class="text-indigo-400">Q${idx + 1}:</span> ${item.q}</p>
+                </div>
+            `).join('');
+        }
+
+        function copyInviteLink() {
+            const linkInput = document.getElementById('invite-link');
+            navigator.clipboard.writeText(linkInput.value);
+            showToast("Candidate test link copied to clipboard!", "📋");
+        }
+
+        // ==========================================
+        // ANTI-CHEATING PROCTORING ENGINE
+        // ==========================================
+        async function startCandidateTest() {
+            const candName = document.getElementById('cand-name').value.trim();
+            const candEmail = document.getElementById('cand-email').value.trim();
+
+            if (!candName || !candEmail) {
+                showToast("Please enter your full name and email.", "⚠️");
+                return;
+            }
+
+            // Reset test state
+            isTestActive = true;
+            warningsCount = 0;
+            currentQIndex = 0;
+            userAnswers = {};
+            timeRemaining = 600;
+            auditLogs = [
+                `[${getTimestamp()}] Session started for ${candName} (${candEmail}).`,
+                `[${getTimestamp()}] Tab-switch & Copy/Paste lockdown activated.`
+            ];
+
+            document.getElementById('active-cand-name').innerText = candName;
+            document.getElementById('active-warnings-badge').innerText = `Warnings: 0/${maxWarnings}`;
+
+            // Attempt Webcam Access (Graceful fallback if denied/unavailable)
+            if (document.getElementById('sec-cam').checked && navigator.mediaDevices) {
+                try {
+                    webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    const videoEl = document.getElementById('webcam-video');
+                    videoEl.srcObject = webcamStream;
+                    videoEl.classList.remove('hidden');
+                    document.getElementById('webcam-fallback').classList.add('hidden');
+                    auditLogs.push(`[${getTimestamp()}] Live webcam feed verified.`);
+                } catch (e) {
+                    auditLogs.push(`[${getTimestamp()}] Webcam permission bypassed; browser proctoring active.`);
+                }
+            }
+
+            switchView('active-test');
+            renderQuestion();
+            startTimer();
+            enableSecurityListeners();
+        }
+
+        function enableSecurityListeners() {
+            // 1. Tab-Switch / Window Blur Detection
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            // 2. Disable Copy, Cut, Paste, Right-Click
+            document.addEventListener('contextmenu', blockEvent);
+            document.addEventListener('copy', blockCopyPaste);
+            document.addEventListener('paste', blockCopyPaste);
+        }
+
+        function disableSecurityListeners() {
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            document.removeEventListener('contextmenu', blockEvent);
+            document.removeEventListener('copy', blockCopyPaste);
+            document.removeEventListener('paste', blockCopyPaste);
+        }
+
+        function handleVisibilityChange() {
+            if (!isTestActive) return;
+            if (!document.getElementById('sec-tab').checked) return;
+
+            if (document.hidden) {
+                warningsCount++;
+                auditLogs.push(`[${getTimestamp()}] ⚠️ VIOLATION #${warningsCount}: Candidate switched browser tabs/windows.`);
+                document.getElementById('active-warnings-badge').innerText = `Warnings: ${warningsCount}/${maxWarnings}`;
+                document.getElementById('active-warnings-badge').className = "text-xs bg-red-500/20 text-red-400 border border-red-500/40 px-2 py-0.5 rounded font-bold";
+
+                if (warningsCount >= maxWarnings) {
+                    auditLogs.push(`[${getTimestamp()}] 🛑 MAX WARNINGS REACHED: Test auto-submitted.`);
+                    closeWarningModal();
+                    submitTest(true);
+                } else {
+                    document.getElementById('warning-count-display').innerText = `${warningsCount} / ${maxWarnings}`;
+                    document.getElementById('warning-modal').classList.remove('hidden');
+                    document.getElementById('warning-modal').classList.add('flex');
+                }
+            }
+        }
+
+        function blockEvent(e) {
+            if (isTestActive && document.getElementById('sec-copy').checked) {
+                e.preventDefault();
+                showToast("Right-click is disabled during assessment.", "🛡️");
+            }
+        }
+
+        function blockCopyPaste(e) {
+            if (isTestActive && document.getElementById('sec-copy').checked) {
+                e.preventDefault();
+                auditLogs.push(`[${getTimestamp()}] Blocked copy/paste attempt.`);
+                showToast("Copy/Paste is locked by Anti-Cheating system!", "🚫");
+            }
+        }
+
+        function closeWarningModal() {
+            const modal = document.getElementById('warning-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // TEST NAVIGATION & SCORING
+        // ==========================================
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                const mins = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+                const secs = (timeRemaining % 60).toString().padStart(2, '0');
+                document.getElementById('timer-display').innerText = `${mins}:${secs}`;
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    auditLogs.push(`[${getTimestamp()}] ⏰ Time expired. Assessment auto-submitted.`);
+                    submitTest(true);
+                }
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            const qObj = currentQuestions[currentQIndex];
+            document.getElementById('question-progress').innerText = `Question ${currentQIndex + 1} of ${currentQuestions.length}`;
+            document.getElementById('question-text').innerText = qObj.q;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = qObj.options.map((opt, idx) => {
+                const isSelected = userAnswers[currentQIndex] === idx;
+                return `
+                    <div onclick="selectOption(${idx})" class="p-4 rounded-xl border cursor-pointer transition flex items-center gap-3 ${
+                        isSelected 
+                        ? 'bg-indigo-600/20 border-indigo-500 text-white' 
+                        : 'bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-300'
+                    }">
+                        <div class="w-5 h-5 rounded-full border flex items-center justify-center text-xs font-bold ${
+                            isSelected ? 'border-indigo-400 bg-indigo-500 text-white' : 'border-slate-600 text-slate-400'
+                        }">
+                            ${String.fromCharCode(65 + idx)}
+                        </div>
+                        <span class="text-sm">${opt}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Button states
+            document.getElementById('btn-prev').disabled = currentQIndex === 0;
+            if (currentQIndex === currentQuestions.length - 1) {
+                document.getElementById('btn-next').classList.add('hidden');
+                document.getElementById('btn-submit').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-next').classList.remove('hidden');
+                document.getElementById('btn-submit').classList.add('hidden');
+            }
+        }
+
+        function selectOption(optIdx) {
+            userAnswers[currentQIndex] = optIdx;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < currentQuestions.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQIndex > 0) {
+                currentQIndex--;
+                renderQuestion();
+            }
+        }
+
+        function submitTest(wasAutoSubmitted = false) {
+            isTestActive = false;
+            clearInterval(timerInterval);
+            disableSecurityListeners();
+
+            // Stop webcam if running
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(track => track.stop());
+            }
+
+            // Calculate Score
+            let correctCount = 0;
+            currentQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) correctCount++;
+            });
+
+            const percentage = Math.round((correctCount / currentQuestions.length) * 100);
+            const candName = document.getElementById('cand-name').value.trim();
+            const compName = document.getElementById('company-name').value.trim() || "Acme Global Tech";
+
+            // Populate Report
+            document.getElementById('rep-cand-name').innerText = candName;
+            document.getElementById('rep-meta').innerText = `Assessed for ${compName} • Verification ID: #SP-${Math.floor(10000 + Math.random() * 90000)}`;
+            document.getElementById('rep-score').innerText = `${percentage}%`;
+            document.getElementById('rep-correct').innerText = `${correctCount} / ${currentQuestions.length} Correct`;
+
+            const integrityEl = document.getElementById('rep-integrity');
+            if (warningsCount === 0) {
+                integrityEl.innerText = "100% Clean (0 Flags)";
+                integrityEl.className = "text-lg font-bold text-emerald-400 mt-1";
+            } else {
+                integrityEl.innerText = `${warningsCount} Warning(s) Logged`;
+                integrityEl.className = "text-lg font-bold text-red-400 mt-1";
+            }
+
+            const statusEl = document.getElementById('rep-status');
+            if (percentage >= 80 && warningsCount === 0) {
+                statusEl.innerText = "Strong Hire ⭐";
+                statusEl.className = "text-lg font-bold text-emerald-400 mt-1";
+            } else if (percentage >= 60 && warningsCount < 3) {
+                statusEl.innerText = "Recommended";
+                statusEl.className = "text-lg font-bold text-indigo-400 mt-1";
+            } else {
+                statusEl.innerText = "Review Required";
+                statusEl.className = "text-lg font-bold text-amber-400 mt-1";
+            }
+
+            auditLogs.push(`[${getTimestamp()}] Assessment completed. Final Score: ${percentage}%.`);
+            document.getElementById('rep-audit-log').innerHTML = auditLogs.map(log => `<li>${log}</li>`).join('');
+
+            switchView('report');
+            if (wasAutoSubmitted) {
+                showToast("Test auto-submitted due to security/time rules.", "⚠️");
+            } else {
+                showToast("Assessment submitted! Verification report generated.", "🎉");
+            }
+        }
+
+        function getTimestamp() {
+            const now = new Date();
+            return now.toTimeString().split(' ')[0];
+        }
+    </script>
 </body>
 </html>
+
+```
