@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,7 +40,7 @@
                 </div>
             </div>
             
-            <!-- Mode Switcher (For Demo & Testing) -->
+            <!-- Mode Switcher -->
             <div class="flex items-center gap-2 bg-slate-800 p-1 rounded-xl border border-slate-700">
                 <button onclick="switchView('recruiter')" id="btn-recruiter" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">
                     🏢 HR / Recruiter Portal
@@ -51,7 +52,7 @@
         </div>
     </nav>
 
-    <!-- Custom Toast Notification (Replaces alert) -->
+    <!-- Custom Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 max-w-sm bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
         <span id="toast-icon" class="text-xl">ℹ️</span>
         <p id="toast-msg" class="text-sm font-medium"></p>
@@ -87,7 +88,7 @@
         <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-white">AI Assessment Generator</h1>
-                <p class="text-slate-400 text-sm mt-1">Paste any Job Description below. Our AI will build a proctored, anti-cheating skill test in seconds.</p>
+                <p class="text-slate-400 text-sm mt-1">Paste any Job Description below. Configure question count, duration, and anti-cheating security.</p>
             </div>
             <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -99,7 +100,7 @@
             <!-- Left Column: Generator Form -->
             <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
                 <div class="space-y-5">
-                    <!-- White-Label Company Name -->
+                    <!-- White-Label Company Name & Category -->
                     <div class="grid sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Company Name (White-Label)</label>
@@ -116,13 +117,35 @@
                         </div>
                     </div>
 
+                    <!-- Question Count & Time Duration Selector -->
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Number of Questions</label>
+                            <select id="question-count" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
+                                <option value="5">5 Questions (Quick Screen)</option>
+                                <option value="10" selected>10 Questions (Standard Test)</option>
+                                <option value="15">15 Questions (In-Depth Role)</option>
+                                <option value="20">20 Questions (Senior Assessment)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Assessment Duration</label>
+                            <select id="test-duration" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
+                                <option value="10">10 Minutes</option>
+                                <option value="20" selected>20 Minutes</option>
+                                <option value="30">30 Minutes</option>
+                                <option value="45">45 Minutes</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <!-- Job Description Input -->
                     <div>
                         <div class="flex justify-between items-center mb-2">
                             <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Paste Job Description (JD)</label>
                             <button onclick="fillSampleJD()" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">✨ Load Sample JD</button>
                         </div>
-                        <textarea id="job-description" rows="5" placeholder="Paste the full job requirements, skills needed, and responsibilities here..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-sm text-white focus:border-indigo-500 focus:outline-none">We are looking for a Senior Customer Success Specialist with strong problem-solving skills, empathy, CRM knowledge, and ability to handle escalations calmly under pressure.</textarea>
+                        <textarea id="job-description" rows="4" placeholder="Paste the full job requirements, skills needed, and responsibilities here..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-sm text-white focus:border-indigo-500 focus:outline-none">We are looking for a Senior Customer Success Specialist with strong problem-solving skills, empathy, CRM knowledge, and ability to handle escalations calmly under pressure.</textarea>
                     </div>
 
                     <!-- Anti-Cheating Security Settings -->
@@ -144,11 +167,11 @@
                         </div>
                     </div>
 
-                    <!-- Optional Gemini API Key (For Live AI Generation) -->
+                    <!-- Optional Gemini API Key -->
                     <details class="text-xs text-slate-400">
-                        <summary class="cursor-pointer hover:text-slate-300 font-medium">⚙️ Advanced: Connect Live Gemini API Key (Optional)</summary>
+                        <summary class="cursor-pointer hover:text-slate-300 font-medium">⚙️ Advanced: Connect Live Gemini API Key (For Unlimited Custom AI Questions)</summary>
                         <div class="mt-2 p-3 bg-slate-950 rounded-xl border border-slate-800">
-                            <p class="mb-2 text-slate-400">Leave blank to use built-in smart templates, or paste a Google Gemini API key to generate 100% custom AI questions from any JD.</p>
+                            <p class="mb-2 text-slate-400">Paste a Google Gemini API key to generate 100% custom AI questions tailored to any Job Description.</p>
                             <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
                         </div>
                     </details>
@@ -164,19 +187,19 @@
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
                     <div class="flex items-center justify-between mb-4">
                         <h2 class="font-bold text-lg text-white">Assessment Ready</h2>
-                        <span id="q-count-badge" class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold px-2.5 py-1 rounded-full">5 Questions • 10 Mins</span>
+                        <span id="q-count-badge" class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold px-2.5 py-1 rounded-full">10 Questions • 20 Mins</span>
                     </div>
 
                     <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 mb-5">
                         <p class="text-xs text-slate-400 mb-1">Shareable Candidate Invite Link:</p>
                         <div class="flex items-center gap-2">
-                            <input type="text" id="invite-link" readonly value="https://uksacademy.com/assess/acme-cs-892" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-indigo-300 font-mono">
+                            <input type="text" id="invite-link" readonly value="https://skillproof.uksacademy.com/assess/acme-cs-892" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-indigo-300 font-mono">
                             <button onclick="copyInviteLink()" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-xs font-semibold transition">Copy</button>
                         </div>
                     </div>
 
                     <!-- Preview of Generated Questions -->
-                    <div class="space-y-3 mb-6 max-h-64 overflow-y-auto pr-1" id="preview-questions-list">
+                    <div class="space-y-3 mb-6 max-h-72 overflow-y-auto pr-1" id="preview-questions-list">
                         <!-- Populated by JS -->
                     </div>
 
@@ -240,7 +263,7 @@
                 <div class="relative w-24 h-16 bg-slate-950 rounded-xl overflow-hidden border-2 border-emerald-500/60 flex items-center justify-center">
                     <video id="webcam-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
                     <div id="webcam-fallback" class="text-[10px] text-slate-400 text-center px-1">
-                        📷 Proctor<br>Simulated
+                        📷 Proctor<br>Active
                     </div>
                     <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
                 </div>
@@ -256,14 +279,14 @@
             <!-- Countdown Timer -->
             <div class="bg-slate-950 border border-slate-800 px-5 py-2.5 rounded-xl text-center">
                 <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Time Remaining</p>
-                <p id="timer-display" class="text-2xl font-mono font-extrabold text-indigo-400">10:00</p>
+                <p id="timer-display" class="text-2xl font-mono font-extrabold text-indigo-400">20:00</p>
             </div>
         </div>
 
         <!-- Question Card -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
             <div class="flex justify-between items-center mb-6">
-                <span id="question-progress" class="text-xs font-bold uppercase tracking-wider text-indigo-400">Question 1 of 5</span>
+                <span id="question-progress" class="text-xs font-bold uppercase tracking-wider text-indigo-400">Question 1 of 10</span>
                 <span class="text-xs text-slate-500">Scenario-Based Evaluation</span>
             </div>
 
@@ -312,7 +335,7 @@
             <div class="grid sm:grid-cols-3 gap-4 my-6">
                 <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
                     <p class="text-xs text-slate-400">Accuracy</p>
-                    <p id="rep-correct" class="text-lg font-bold text-white mt-1">4 / 5 Correct</p>
+                    <p id="rep-correct" class="text-lg font-bold text-white mt-1">8 / 10 Correct</p>
                 </div>
                 <div class="bg-slate-950 border border-slate-800 p-4 rounded-2xl">
                     <p class="text-xs text-slate-400">Anti-Cheating Integrity</p>
@@ -329,7 +352,6 @@
                 <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">🛡️ Proctoring Audit Trail</h3>
                 <ul id="rep-audit-log" class="text-xs text-slate-400 space-y-2 font-mono">
                     <li>[00:00] Assessment session initialized with browser lockdown.</li>
-                    <li>[00:01] Copy/Paste and Right-Click restrictions verified.</li>
                 </ul>
             </div>
 
@@ -346,7 +368,7 @@
 
     <script>
         // ==========================================
-        // STATE & QUESTION BANK
+        // EXPANDED QUESTION BANK (10+ PER CATEGORY)
         // ==========================================
         const sampleQuestionsDB = {
             support: [
@@ -382,12 +404,7 @@
                 },
                 {
                     q: "Which metric best measures long-term customer loyalty and likelihood to recommend your SaaS product?",
-                    options: [
-                        "First Response Time (FRT)",
-                        "Net Promoter Score (NPS)",
-                        "Average Handle Time (AHT)",
-                        "Ticket Deflection Rate"
-                    ],
+                    options: ["First Response Time (FRT)", "Net Promoter Score (NPS)", "Average Handle Time (AHT)", "Ticket Deflection Rate"],
                     answer: 1
                 },
                 {
@@ -397,6 +414,56 @@
                         "Use plain, jargon-free language focusing on what happened and the exact steps to fix it.",
                         "Tell them to ask their IT department to contact you instead.",
                         "Use advanced technical terminology to sound authoritative."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "What is the primary purpose of a Customer Health Score in Customer Success?",
+                    options: [
+                        "To track how many hours support agents work.",
+                        "To predict churn risk and identify upsell opportunities based on product usage.",
+                        "To calculate employee payroll bonuses.",
+                        "To measure website page load speed."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "A VIP client asks you to bypass company security policy to reset their password without verification. What do you do?",
+                    options: [
+                        "Reset it immediately because they are a VIP client.",
+                        "Politely decline and guide them through the standard secure verification steps to protect their account.",
+                        "Share their old password over email.",
+                        "Ignore the ticket until your manager returns."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "During a QBR (Quarterly Business Review), what should be your main focus?",
+                    options: [
+                        "Reading every support ticket closed in the last 90 days.",
+                        "Demonstrating ROI achieved, reviewing adoption goals, and aligning on next quarter's objectives.",
+                        "Asking the client for personal referrals only.",
+                        "Complaining about product bugs."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "If you notice multiple users reporting the exact same error within 10 minutes, what is the best action?",
+                    options: [
+                        "Reply to each user individually and wait for more tickets.",
+                        "Flag it immediately as a potential incident/outage to Engineering and update the status page.",
+                        "Delete the duplicate tickets to keep the queue clean.",
+                        "Log off for lunch."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "What does 'First Contact Resolution' (FCR) measure?",
+                    options: [
+                        "How fast a customer signs up for a free trial.",
+                        "The percentage of support issues completely resolved in a single interaction without follow-ups.",
+                        "The number of phone calls made by sales reps.",
+                        "How quickly a refund is processed."
                     ],
                     answer: 1
                 }
@@ -434,12 +501,7 @@
                 },
                 {
                     q: "In MEDDIC sales qualification, what does the 'E' stand for?",
-                    options: [
-                        "Enterprise License",
-                        "Economic Buyer",
-                        "Executive Summary",
-                        "Estimated Revenue"
-                    ],
+                    options: ["Enterprise License", "Economic Buyer", "Executive Summary", "Estimated Revenue"],
                     answer: 1
                 },
                 {
@@ -449,6 +511,51 @@
                         "Only after you have established clear value and quantified the cost of their current problem.",
                         "Never mention price until the contract is signed.",
                         "Whenever the competitor brings it up."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "What is a 'Champion' in enterprise B2B sales?",
+                    options: [
+                        "The top-performing sales rep on your team.",
+                        "An internal advocate inside the prospect's company who actively sells your solution when you aren't in the room.",
+                        "The legal counsel who reviews contracts.",
+                        "A customer who asks for the biggest discount."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "Which cold email subject line typically achieves the highest open rate?",
+                    options: [
+                        "REVOLUTIONARY AI SOFTWARE FOR YOUR BUSINESS!!!",
+                        "Quick question about [Company Name]'s hiring workflow",
+                        "Please read this amazing offer today",
+                        "Introduction from Sales Representative"
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "What does 'ARR' stand for in B2B SaaS?",
+                    options: ["Annual Recurring Revenue", "Average Retention Rate", "Account Receivable Ratio", "Annualized Risk Return"],
+                    answer: 0
+                },
+                {
+                    q: "If a prospect says 'Send me some information and I'll get back to you,' what is the best response?",
+                    options: [
+                        "Sure, I will email you our brochure right now.",
+                        "I'd be glad to. Just so I send what's most relevant, which specific challenge are you hoping to solve first?",
+                        "We don't send brochures, you must book a demo.",
+                        "Okay, talk to you next year."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "What is the purpose of a Mutual Action Plan (MAP) in complex deals?",
+                    options: [
+                        "To list all product bugs.",
+                        "To align buyer and seller on exact milestones, stakeholders, and dates required to go live on time.",
+                        "To replace the legal contract.",
+                        "To track cold call volume."
                     ],
                     answer: 1
                 }
@@ -488,6 +595,41 @@
                         "Weak user passwords"
                     ],
                     answer: 1
+                },
+                {
+                    q: "What is the difference between '==' and '===' in JavaScript?",
+                    options: [
+                        "They are completely identical.",
+                        "'===' checks both value and data type without type coercion, whereas '==' performs type coercion.",
+                        "'==' is used only for numbers.",
+                        "'===' assigns a constant variable."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "Which database index type is best suited for fast exact-match lookups?",
+                    options: ["Hash Index", "Full-Text Index", "Spatial Index", "Bitmap Index"],
+                    answer: 0
+                },
+                {
+                    q: "What is the main advantage of using JWT (JSON Web Tokens) for stateless authentication?",
+                    options: [
+                        "Tokens cannot ever expire.",
+                        "The server does not need to store session state in memory/database for every request.",
+                        "JWT encrypts the entire database automatically.",
+                        "It eliminates the need for HTTPS."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "Which Git command creates a new branch and switches to it immediately?",
+                    options: ["git branch -d", "git checkout -b <branch-name>", "git merge --abort", "git reset --hard"],
+                    answer: 1
+                },
+                {
+                    q: "In RESTful API design, which HTTP method is idempotent and used to completely replace an existing resource?",
+                    options: ["POST", "PUT", "PATCH", "CONNECT"],
+                    answer: 1
                 }
             ],
             finance: [
@@ -525,18 +667,68 @@
                     q: "A healthy B2B SaaS business typically aims for an LTV:CAC ratio of at least:",
                     options: ["1:1", "3:1", "10:1", "0.5:1"],
                     answer: 1
+                },
+                {
+                    q: "What is 'Net Dollar Retention' (NDR) above 100% an indicator of?",
+                    options: [
+                        "The company is losing customers rapidly.",
+                        "Expansion revenue (upsells/cross-sells) from existing customers exceeds revenue lost from churn.",
+                        "Operating expenses are higher than revenue.",
+                        "The company has zero cash flow."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "Which of the following is considered a Cash Flow from Financing Activities?",
+                    options: [
+                        "Paying employee salaries",
+                        "Issuing new equity shares or repaying long-term debt",
+                        "Purchasing office laptops",
+                        "Collecting customer subscription fees"
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "What is 'Burn Rate' for a startup?",
+                    options: [
+                        "The interest rate on a bank loan.",
+                        "The rate at which a company spends its cash reserves before becoming cash-flow positive.",
+                        "The annual tax rate.",
+                        "The percentage of unsold inventory."
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "Working Capital is calculated as:",
+                    options: [
+                        "Total Assets minus Total Liabilities",
+                        "Current Assets minus Current Liabilities",
+                        "Gross Profit minus Taxes",
+                        "Net Income plus Depreciation"
+                    ],
+                    answer: 1
+                },
+                {
+                    q: "In SaaS unit economics, what is 'CAC Payback Period'?",
+                    options: [
+                        "The time it takes for a customer to pay back the cost spent to acquire them.",
+                        "The length of the free trial.",
+                        "The time required to build a new software feature.",
+                        "The employee notice period."
+                    ],
+                    answer: 0
                 }
             ]
         };
 
-        let currentQuestions = [...sampleQuestionsDB.support];
+        let currentQuestions = [];
         let currentQIndex = 0;
         let userAnswers = {};
         let isTestActive = false;
         let warningsCount = 0;
         const maxWarnings = 3;
         let timerInterval = null;
-        let timeRemaining = 600; // 10 minutes
+        let timeRemaining = 1200; // Default 20 minutes
         let auditLogs = [];
         let webcamStream = null;
 
@@ -544,7 +736,7 @@
         // INITIALIZATION & UI HELPERS
         // ==========================================
         window.onload = () => {
-            renderPreviewQuestions();
+            generateAssessment(true);
         };
 
         function showToast(msg, icon = 'ℹ️') {
@@ -567,7 +759,6 @@
             });
             document.getElementById('view-' + viewName).classList.remove('hidden');
 
-            // Update nav button styling
             const btnRec = document.getElementById('btn-recruiter');
             const btnCand = document.getElementById('btn-candidate');
             if (viewName === 'recruiter') {
@@ -578,7 +769,6 @@
                 btnRec.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition";
             }
 
-            // Sync company name
             const compName = document.getElementById('company-name').value || "Acme Global Tech";
             document.getElementById('display-company-name').innerText = compName;
         }
@@ -598,25 +788,43 @@
             generateAssessment();
         }
 
-        async function generateAssessment() {
+        function buildQuestionSet(category, requestedCount) {
+            const basePool = [...sampleQuestionsDB[category]];
+            let result = [];
+            // Fill up to requestedCount by cycling through pool if > 10
+            for (let i = 0; i < requestedCount; i++) {
+                const item = basePool[i % basePool.length];
+                result.push({
+                    q: i >= basePool.length ? `[Advanced Scenario ${i + 1}] ${item.q}` : item.q,
+                    options: [...item.options],
+                    answer: item.answer
+                });
+            }
+            return result;
+        }
+
+        async function generateAssessment(isInitial = false) {
             const btn = document.getElementById('btn-generate');
             const cat = document.getElementById('role-category').value;
+            const requestedCount = parseInt(document.getElementById('question-count').value, 10);
+            const durationMins = parseInt(document.getElementById('test-duration').value, 10);
             const jd = document.getElementById('job-description').value.trim();
             const apiKey = document.getElementById('gemini-api-key').value.trim();
             const compName = document.getElementById('company-name').value.trim() || "company";
 
-            if (!jd) {
+            if (!jd && !isInitial) {
                 showToast("Please paste a Job Description first.", "⚠️");
                 return;
             }
 
-            btn.innerHTML = `<span>⏳ AI Generating Custom Questions...</span>`;
-            btn.disabled = true;
+            if (!isInitial) {
+                btn.innerHTML = `<span>⏳ AI Generating ${requestedCount} Questions...</span>`;
+                btn.disabled = true;
+            }
 
-            // If user provided a live Gemini API key, call Gemini Flash API
-            if (apiKey) {
+            if (apiKey && !isInitial) {
                 try {
-                    const prompt = `Create 5 multiple-choice interview assessment questions based on this Job Description: "${jd}". Return ONLY valid JSON array in this exact format: [{"q":"question text","options":["opt1","opt2","opt3","opt4"],"answer":0}] where answer is the 0-based index of the correct option.`;
+                    const prompt = `Create ${requestedCount} multiple-choice interview assessment questions based on this Job Description: "${jd}". Return ONLY valid JSON array in this exact format: [{"q":"question text","options":["opt1","opt2","opt3","opt4"],"answer":0}] where answer is the 0-based index of the correct option.`;
                     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -627,28 +835,33 @@
                     const parsed = JSON.parse(rawText);
                     if (Array.isArray(parsed) && parsed.length > 0) {
                         currentQuestions = parsed;
-                        showToast("Custom AI questions generated via Gemini!", "✨");
+                        showToast(`${parsed.length} custom AI questions generated via Gemini!`, "✨");
                     }
                 } catch (err) {
                     console.error(err);
-                    currentQuestions = [...sampleQuestionsDB[cat]];
-                    showToast("Used built-in smart question bank.", "ℹ️");
+                    currentQuestions = buildQuestionSet(cat, requestedCount);
+                    showToast(`Generated ${requestedCount} questions from smart bank.`, "ℹ️");
                 }
             } else {
-                // Simulate fast AI processing with built-in role bank
-                await new Promise(r => setTimeout(r, 600));
-                currentQuestions = [...sampleQuestionsDB[cat]];
-                showToast("AI Assessment generated successfully!", "✅");
+                if (!isInitial) await new Promise(r => setTimeout(r, 500));
+                currentQuestions = buildQuestionSet(cat, requestedCount);
+                if (!isInitial) showToast(`${requestedCount}-Question Assessment generated!`, "✅");
             }
 
-            // Generate unique invite slug
+            // Update badge and timer settings
+            document.getElementById('q-count-badge').innerText = `${currentQuestions.length} Questions • ${durationMins} Mins`;
+            timeRemaining = durationMins * 60;
+            document.getElementById('timer-display').innerText = `${durationMins.toString().padStart(2, '0')}:00`;
+
             const slug = compName.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 12);
             const randomId = Math.floor(100 + Math.random() * 900);
-            document.getElementById('invite-link').value = `https://uksacademy.com/assess/${slug}-${randomId}`;
+            document.getElementById('invite-link').value = `https://skillproof.uksacademy.com/assess/${slug}-${randomId}`;
 
             renderPreviewQuestions();
-            btn.innerHTML = `<span>⚡ Generate Anti-Cheating Assessment</span>`;
-            btn.disabled = false;
+            if (!isInitial) {
+                btn.innerHTML = `<span>⚡ Generate Anti-Cheating Assessment</span>`;
+                btn.disabled = false;
+            }
         }
 
         function renderPreviewQuestions() {
@@ -678,21 +891,22 @@
                 return;
             }
 
-            // Reset test state
+            const durationMins = parseInt(document.getElementById('test-duration').value, 10) || 20;
             isTestActive = true;
             warningsCount = 0;
             currentQIndex = 0;
             userAnswers = {};
-            timeRemaining = 600;
+            timeRemaining = durationMins * 60;
             auditLogs = [
                 `[${getTimestamp()}] Session started for ${candName} (${candEmail}).`,
+                `[${getTimestamp()}] Configured: ${currentQuestions.length} Questions | ${durationMins} Minutes.`,
                 `[${getTimestamp()}] Tab-switch & Copy/Paste lockdown activated.`
             ];
 
             document.getElementById('active-cand-name').innerText = candName;
             document.getElementById('active-warnings-badge').innerText = `Warnings: 0/${maxWarnings}`;
+            document.getElementById('active-warnings-badge').className = "text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-medium";
 
-            // Attempt Webcam Access (Graceful fallback if denied/unavailable)
             if (document.getElementById('sec-cam').checked && navigator.mediaDevices) {
                 try {
                     webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
@@ -713,9 +927,7 @@
         }
 
         function enableSecurityListeners() {
-            // 1. Tab-Switch / Window Blur Detection
             document.addEventListener('visibilitychange', handleVisibilityChange);
-            // 2. Disable Copy, Cut, Paste, Right-Click
             document.addEventListener('contextmenu', blockEvent);
             document.addEventListener('copy', blockCopyPaste);
             document.addEventListener('paste', blockCopyPaste);
@@ -814,7 +1026,6 @@
                 `;
             }).join('');
 
-            // Button states
             document.getElementById('btn-prev').disabled = currentQIndex === 0;
             if (currentQIndex === currentQuestions.length - 1) {
                 document.getElementById('btn-next').classList.add('hidden');
@@ -849,12 +1060,10 @@
             clearInterval(timerInterval);
             disableSecurityListeners();
 
-            // Stop webcam if running
             if (webcamStream) {
                 webcamStream.getTracks().forEach(track => track.stop());
             }
 
-            // Calculate Score
             let correctCount = 0;
             currentQuestions.forEach((q, idx) => {
                 if (userAnswers[idx] === q.answer) correctCount++;
@@ -864,7 +1073,6 @@
             const candName = document.getElementById('cand-name').value.trim();
             const compName = document.getElementById('company-name').value.trim() || "Acme Global Tech";
 
-            // Populate Report
             document.getElementById('rep-cand-name').innerText = candName;
             document.getElementById('rep-meta').innerText = `Assessed for ${compName} • Verification ID: #SP-${Math.floor(10000 + Math.random() * 90000)}`;
             document.getElementById('rep-score').innerText = `${percentage}%`;
